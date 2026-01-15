@@ -1,0 +1,143 @@
+What is Airflow?
+
+Apache Airflow is a workflow orchestration tool, not just a scheduler.
+
+While tools like cron run commands at a specific time, Airflow is designed to:
+
+Orchestrate workflows
+
+Manage dependencies between tasks
+
+Track execution history
+
+Retry failures
+
+Re-run workflows for past dates
+
+Airflow is primarily used to coordinate data pipelines, not to process data itself.
+
+-----------------------------------
+Airflow vs Cron (Key Difference)
+
+Cron
+
+Runs commands at a fixed wall-clock time
+
+Has no concept of data availability
+
+No built-in retries, dependencies, or backfills
+
+Airflow
+
+Runs workflows for a logical time period
+
+Understands dependencies and failures
+
+Supports retries, backfills, and reprocessing
+
+Tracks every run and task state
+
+Cron schedules commands.
+Airflow schedules data workflows.
+---------------------------------------------
+DAG (Directed Acyclic Graph)
+
+A DAG defines:
+
+What tasks exist
+
+How tasks depend on each other
+
+A DAG is static Python code
+
+DAGs describe what should run, not when it actually runs
+-----------------------------------------------------
+Logical Date (Most Important Concept)
+
+Airflow does not run jobs “for now”.
+It runs jobs for a logical date.
+
+Logical Date means:
+
+The date (or time interval) whose data the workflow is processing
+
+It is not:
+
+The system time
+
+The moment the code runs
+---------------------------------------------------------------
+Why Airflow Runs After the Date
+
+Data pipelines usually process completed data.
+
+Example:
+
+Data for Jan 10 finishes arriving at the end of Jan 10
+
+Airflow runs the job on Jan 11
+
+The DAG run is labeled as Jan 10
+
+So:
+
+The job runs after the date
+
+But processes data for that date
+
+That label is the logical date.
+
+-------------------------------------------------------
+Execution vs Logical Date
+
+Actual run time: when the scheduler executes the task
+
+Logical date: what time period the run represents
+
+Airflow always uses the logical date to:
+
+Name DAG runs
+
+Render templates
+
+Organize logs
+
+Handle retries and backfills
+
+----------------------------------------------------
+Jinja Templating in Airflow
+
+Airflow uses Jinja templates to inject runtime values into task parameters.
+
+Example:
+
+bash_command="python job.py --date {{ ds }}"
+
+
+{{ ds }} = logical date of the DAG run
+
+Rendered at runtime, before execution
+
+Allows one DAG to work for all dates
+
+Jinja is used for:
+
+Dates
+
+Paths
+
+Filenames
+
+SQL queries
+
+Command arguments
+
+Jinja does not:
+
+Share data between tasks
+
+Store state
+
+Replace XCom
+
+----------------------------------------------------

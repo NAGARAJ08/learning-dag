@@ -1,0 +1,10 @@
+[workspace]
+channels = ["conda-forge"]
+name = "learn_airflow"
+platforms = ["win-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+airflow = ">=3.1.6,<4"
